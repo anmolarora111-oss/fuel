@@ -1,0 +1,414 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { Fuel, CreditCard, Gift, ArrowRight, Info, ExternalLink, Award, CheckCircle2, AlertTriangle } from "lucide-react";
+import { motion } from "motion/react";
+
+const NON_FUEL_CARDS = [
+  {
+    name: "HDFC Infinia / BizBlack",
+    reward: "13.5%",
+    breakdown: "12.3% (Effective) + 1.18% (Surcharge Waiver)",
+    contactBank: "HDFC",
+    color: "bg-zinc-900",
+    textColor: "text-white"
+  },
+  {
+    name: "HDFC DCB Metal",
+    reward: "13.5%",
+    breakdown: "12.3% (Effective) + 1.18% (Surcharge Waiver)",
+    link: "https://track.techtrack.in/click?campaign_id=158&pub_id=136",
+    color: "bg-zinc-800",
+    textColor: "text-white"
+  },
+  {
+    name: "HDFC Regalia Gold",
+    reward: "10.2%",
+    breakdown: "9% (Accor) + 1.18% (Surcharge Waiver)",
+    link: "https://track.techtrack.in/click?campaign_id=158&pub_id=136",
+    color: "bg-yellow-600",
+    textColor: "text-white"
+  },
+  {
+    name: "Axis Atlas",
+    reward: "10.4%",
+    breakdown: "8.8% (Accor) + 1.18% (Surcharge Waiver) + 0.4% (Discount)",
+    color: "bg-slate-700",
+    textColor: "text-white"
+  },
+  {
+    name: "HSBC Premier",
+    reward: "8.2%",
+    breakdown: "6.6% (Accor) + 1.18% (Surcharge Waiver) + 0.4% (Discount)",
+    contactBank: "HSBC",
+    color: "bg-red-700",
+    textColor: "text-white"
+  },
+  {
+    name: "SBI Cashback",
+    reward: "6.6%",
+    breakdown: "5% (Regular) + 1.18% (Surcharge Waiver) + 0.4% (Discount)",
+    link: "https://track.techtrack.in/click?campaign_id=79&pub_id=136",
+    color: "bg-blue-600",
+    textColor: "text-white"
+  },
+  {
+    name: "HSBC Travel One",
+    reward: "6.0%",
+    breakdown: "4.4% (Accor) + 1.18% (Surcharge Waiver) + 0.4% (Discount)",
+    link: "https://track.techtrack.in/click?campaign_id=308&pub_id=136",
+    color: "bg-red-600",
+    textColor: "text-white"
+  },
+  {
+    name: "ICICI EPM",
+    reward: "4.6%",
+    breakdown: "3% (Regular) + 1.18% (Surcharge Waiver) + 0.4% (Discount)",
+    contactBank: "ICICI",
+    color: "bg-orange-600",
+    textColor: "text-white"
+  }
+];
+
+const FUEL_CARDS = [
+  {
+    rank: 1,
+    name: "RBL Bank Indian Oil XTRA",
+    valueBack: "8.5%",
+    brand: "Indian Oil",
+    constraints: "₹1,000/month + 1% Surcharge Waiver",
+    link: "https://track.techtrack.in/click?campaign_id=98&pub_id=136",
+    medalColor: "text-yellow-500",
+    bgColor: "bg-yellow-50"
+  },
+  {
+    rank: 2,
+    name: "SBI BPCL Credit Card",
+    valueBack: "7.25%",
+    brand: "Bharat Petroleum (BP)",
+    constraints: "Limit of ₹625/month + 1% Surcharge Waiver",
+    link: "https://track.techtrack.in/click?campaign_id=83&pub_id=136",
+    medalColor: "text-slate-400",
+    bgColor: "bg-slate-50"
+  },
+  {
+    rank: 3,
+    name: "IDFC First Power Plus",
+    valueBack: "6.5%",
+    brand: "HPCL (HP)",
+    constraints: "₹600/month + 1% Surcharge Waiver",
+    link: "https://track.techtrack.in/click?campaign_id=293&pub_id=136",
+    medalColor: "text-amber-700",
+    bgColor: "bg-amber-50"
+  },
+  {
+    rank: 3,
+    name: "ICICI HPCL Super Saver",
+    valueBack: "6.5%",
+    brand: "HPCL (HP)",
+    constraints: "₹600/month + 1% Surcharge Waiver",
+    link: "https://track.techtrack.in/click?campaign_id=132&pub_id=136",
+    medalColor: "text-amber-700",
+    bgColor: "bg-amber-50"
+  }
+];
+
+const CreditCardVisual = ({ name, color }: { name: string; color: string }) => (
+  <div className={`w-16 h-10 rounded-md ${color} flex flex-col justify-between p-1.5 text-[6px] font-bold text-white/80 shadow-md relative overflow-hidden`}>
+    <div className="flex justify-between items-start">
+      <div className="w-3 h-2 bg-yellow-400/50 rounded-sm" />
+      <div className="w-4 h-4 bg-white/10 rounded-full blur-[1px]" />
+    </div>
+    <div className="space-y-0.5">
+      <div className="w-8 h-0.5 bg-white/20 rounded-full" />
+      <div className="w-6 h-0.5 bg-white/20 rounded-full" />
+    </div>
+    <div className="absolute bottom-1 right-1 opacity-50 text-[5px] uppercase tracking-tighter">
+      {name.split(' ')[0]}
+    </div>
+  </div>
+);
+
+export default function App() {
+  return (
+    <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-blue-500/30 overflow-x-hidden">
+      {/* Atmospheric Background Elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-blue-600/20 blur-[120px] rounded-full" />
+        <div className="absolute top-[20%] -right-[10%] w-[30%] h-[30%] bg-orange-600/10 blur-[100px] rounded-full" />
+        <div className="absolute bottom-[10%] left-[20%] w-[25%] h-[25%] bg-purple-600/10 blur-[100px] rounded-full" />
+      </div>
+
+      {/* Header */}
+      <header className="bg-black/40 backdrop-blur-md border-b border-white/10 sticky top-0 z-50">
+        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="bg-blue-600 p-2 rounded-lg shadow-lg shadow-blue-500/20">
+              <Fuel className="text-white w-6 h-6" />
+            </div>
+            <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">Fuel Rewards Guide</h1>
+          </div>
+          <div className="hidden sm:flex gap-6 text-sm font-medium text-white/60">
+            <a href="#non-fuel" className="hover:text-blue-400 transition-colors">Strategy 1</a>
+            <a href="#fuel-specific" className="hover:text-orange-400 transition-colors">Strategy 2</a>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-4 py-12 space-y-24 relative z-10">
+        {/* Intro */}
+        <section className="text-center space-y-6 max-w-3xl mx-auto">
+          <motion.p 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-blue-400 font-bold tracking-[0.2em] uppercase text-xs"
+          >
+            Guide by @smartmoveswithanmol
+          </motion.p>
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-5xl md:text-6xl font-black text-white tracking-tight leading-[0.95]"
+          >
+            Maximize Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">Fuel Spends</span>
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-xl text-white/60 font-medium"
+          >
+            Stop paying full price for fuel. Use these strategies to get up to <span className="text-white font-bold">13.5% value back</span> on your fuel spends.
+          </motion.p>
+        </section>
+
+        {/* Strategy 1: Non-Fuel Cards */}
+        <section id="non-fuel" className="space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-blue-600/20 rounded-2xl flex items-center justify-center border border-blue-500/30">
+                <CreditCard className="text-blue-400 w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-3xl font-black text-white">Strategy 1</h3>
+                <p className="text-blue-400 font-bold text-sm uppercase tracking-wider">Using Existing Non-Fuel Cards</p>
+              </div>
+            </div>
+            <div className="bg-blue-600/10 border border-blue-500/20 px-4 py-2 rounded-xl">
+              <span className="text-blue-400 text-xl font-black">upto 13.5% value back</span>
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-5 gap-8 items-start">
+            {/* Strategy Guide */}
+            <div className="lg:col-span-2 bg-white/5 backdrop-blur-sm p-8 rounded-3xl border border-white/10 space-y-8 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/10 blur-3xl rounded-full -mr-16 -mt-16 group-hover:bg-blue-600/20 transition-colors" />
+              
+              <h4 className="text-xl font-bold flex items-center gap-3 text-white">
+                <Info className="text-blue-400 w-6 h-6" />
+                The "Voucher Strategy"
+              </h4>
+              
+              <div className="space-y-6 relative z-10">
+                <div className="flex gap-5">
+                  <div className="flex-shrink-0 w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black shadow-lg shadow-blue-600/20">1</div>
+                  <div className="space-y-3">
+                    <p className="font-bold text-lg text-white/90">Buy Vouchers on Gyftr</p>
+                    <p className="text-sm text-white/50 leading-relaxed">Get vouchers for your preferred brand. <span className="text-red-400 font-bold">Don't pay directly!</span> (2% convenience fee applies).</p>
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      {['Indian Oil', 'HP Pay', 'BPCL'].map((brand, i) => (
+                        <a 
+                          key={brand}
+                          href={i === 0 ? "https://www.gyftr.com/iocl?srsltid=AfmBOopd1K7rX3FRdgVJ0wTG8LdWqYe0-f51OL-351D-_MC7wNRf5Ssl" : i === 1 ? "https://www.gyftr.com/hppay?srsltid=AfmBOop9hm4NxAU65x4wvihaytJC8NO2kWCQbrWCnPUdtjZMFu0lUiv_" : "https://www.gyftr.com/-bpcl-?srsltid=AfmBOooakt5pPcwHtUaJZz1e5_5ozYtDLFJi07lPWYA2GUH4uYjKYaTZ"}
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className="text-[10px] bg-white/10 hover:bg-white/20 border border-white/5 px-3 py-1.5 rounded-full font-bold flex items-center gap-2 transition-all hover:scale-105"
+                        >
+                          {brand} <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-5">
+                  <div className="flex-shrink-0 w-10 h-10 rounded-2xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-black">2</div>
+                  <div>
+                    <p className="font-bold text-lg text-white/90">Pay via Amazon Pay</p>
+                    <p className="text-sm text-white/50 leading-relaxed">Use Amazon Pay to settle the Gyftr payment to avoid the convenience fee.</p>
+                  </div>
+                </div>
+                <div className="flex gap-5">
+                  <div className="flex-shrink-0 w-10 h-10 rounded-2xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-black">3</div>
+                  <div>
+                    <p className="font-bold text-lg text-white/90">Accelerated Rewards</p>
+                    <p className="text-sm text-white/50 leading-relaxed">Use your bank's voucher portal (SmartBuy, etc.) to get rewards up to 12%.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-orange-500/10 p-5 rounded-2xl border border-orange-500/20 flex gap-4">
+                <AlertTriangle className="text-orange-400 w-6 h-6 flex-shrink-0" />
+                <p className="text-sm text-orange-100/80 leading-relaxed">
+                  No bank portal? Buy Amazon Pay vouchers on <strong className="text-orange-400">Cred</strong> or <strong className="text-orange-400">Woohoo</strong> for up to 9.5% total value back.
+                </p>
+              </div>
+            </div>
+
+            {/* Top Cards List */}
+            <div className="lg:col-span-3 space-y-4">
+              <h4 className="text-lg font-bold text-white/60 uppercase tracking-widest px-2">Top Performance Cards</h4>
+              <div className="grid gap-4">
+                {NON_FUEL_CARDS.map((card, idx) => (
+                  <motion.div 
+                    key={idx}
+                    initial={{ opacity: 0, x: 20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.05 }}
+                    className="bg-white/5 hover:bg-white/[0.08] p-5 rounded-3xl border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6 group transition-all duration-300"
+                  >
+                    <div className="flex items-center gap-5 w-full sm:w-auto">
+                      <div className="relative group-hover:scale-110 transition-transform duration-500">
+                        <CreditCardVisual name={card.name} color={card.color} />
+                        <div className={`absolute inset-0 ${card.color} blur-xl opacity-20 group-hover:opacity-40 transition-opacity`} />
+                      </div>
+                      <div>
+                        <p className="font-bold text-xl text-white group-hover:text-blue-400 transition-colors">{card.name}</p>
+                        <p className="text-xs text-white/40 font-medium">{card.breakdown}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-6 w-full sm:w-auto justify-between sm:justify-end">
+                      <div className="text-right">
+                        <span className="text-3xl font-black text-white tracking-tighter">{card.reward}</span>
+                        <p className="text-[9px] text-white/30 uppercase font-bold tracking-widest">Value Back</p>
+                      </div>
+                      {card.link ? (
+                        <a 
+                          href={card.link} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95 shadow-lg shadow-blue-600/20 whitespace-nowrap flex items-center gap-2"
+                        >
+                          Apply Now <ArrowRight className="w-4 h-4" />
+                        </a>
+                      ) : (card as any).contactBank && (
+                        <div className="px-4 py-2 rounded-2xl border border-white/10 bg-white/5 text-[10px] font-black text-white/40 uppercase text-center leading-tight tracking-widest">
+                          Contact {(card as any).contactBank}<br/>to Apply
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Strategy 2: Fuel Specific Cards */}
+        <section id="fuel-specific" className="space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-orange-600/20 rounded-2xl flex items-center justify-center border border-orange-500/30">
+                <Award className="text-orange-400 w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-3xl font-black text-white">Strategy 2</h3>
+                <p className="text-orange-400 font-bold text-sm uppercase tracking-wider">Fuel-Specific Credit Cards</p>
+              </div>
+            </div>
+            <div className="bg-orange-600/10 border border-orange-500/20 px-4 py-2 rounded-xl">
+              <span className="text-orange-400 text-xl font-black">upto 8.5% value back</span>
+            </div>
+          </div>
+
+          <div className="bg-white/[0.03] backdrop-blur-sm p-10 rounded-[40px] border border-white/10 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
+            
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
+              <div>
+                <h4 className="text-4xl font-black text-white tracking-tighter mb-2">Fuel Leaderboard</h4>
+                <div className="inline-flex items-center gap-2 bg-orange-500/20 text-orange-400 px-3 py-1 rounded-full text-xs font-bold border border-orange-500/20">
+                  <Award className="w-3 h-3" /> 6.5% - 8.5% Value Back Range
+                </div>
+              </div>
+              <div className="bg-red-500/10 text-red-400 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] border border-red-500/20 text-center max-w-xs leading-relaxed">
+                WE DO NOT RECOMMEND ANY ADDITIONAL CARD
+              </div>
+            </div>
+
+            <div className="grid gap-6">
+              {FUEL_CARDS.map((card, idx) => (
+                <motion.div 
+                  key={idx}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  className={`flex flex-col lg:flex-row items-center gap-8 p-8 rounded-[32px] border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-all duration-500 group relative`}
+                >
+                  <div className={`flex-shrink-0 flex flex-col items-center gap-2 ${card.medalColor} bg-black/20 p-4 rounded-2xl border border-white/5`}>
+                    <Award className="w-10 h-10" />
+                    <span className="text-[10px] font-black uppercase tracking-widest">Rank {card.rank}</span>
+                  </div>
+                  
+                  <div className="flex-grow space-y-4 text-center lg:text-left">
+                    <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                      <h5 className="text-2xl font-black text-white group-hover:text-orange-400 transition-colors tracking-tight">{card.name}</h5>
+                      <span className="bg-white/10 px-3 py-1 rounded-full text-[10px] font-bold border border-white/10 text-white/60 uppercase tracking-widest w-fit mx-auto lg:mx-0">
+                        {card.brand}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap justify-center lg:justify-start gap-6">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                          <CheckCircle2 className="w-4 h-4 text-green-400" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-white/40 font-bold uppercase tracking-tighter">Reward</p>
+                          <p className="font-black text-white text-lg leading-none">{card.valueBack} Value Back</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
+                          <Info className="w-4 h-4 text-blue-400" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-white/40 font-bold uppercase tracking-tighter">Monthly Limit</p>
+                          <p className="font-bold text-white/80 text-sm leading-none">{card.constraints}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex-shrink-0 w-full lg:w-auto">
+                    <a 
+                      href={card.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full lg:w-auto inline-flex items-center justify-center gap-3 bg-orange-600 hover:bg-orange-500 text-white px-10 py-5 rounded-[24px] font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95 shadow-xl shadow-orange-600/20"
+                    >
+                      Apply Now <ArrowRight className="w-5 h-5" />
+                    </a>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Footer Note */}
+        <footer className="text-center py-20 border-t border-white/10 space-y-8">
+          <p className="text-sm text-white/30 max-w-2xl mx-auto leading-relaxed">
+            * All calculations are based on current reward structures and redemption values. Surcharge waivers are subject to bank terms. Rewards may vary based on spending patterns.
+          </p>
+          <div className="flex justify-center gap-6 opacity-20">
+            <Fuel className="w-6 h-6" />
+            <CreditCard className="w-6 h-6" />
+            <Award className="w-6 h-6" />
+          </div>
+          <p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.4em]">Smart Moves With Anmol © 2026</p>
+        </footer>
+      </main>
+    </div>
+  );
+}
